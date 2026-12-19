@@ -1,7 +1,7 @@
 name: publish
 on:
   schedule:
-    - cron: "*/10 16 * * *"     # UTC hours around the evening slots
+    - cron: "*/10 13,14,15,16,17 * * *"     # UTC hours around the evening slots
   workflow_dispatch:
 permissions:
   contents: write
