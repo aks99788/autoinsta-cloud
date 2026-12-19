@@ -39,7 +39,10 @@ def main():
                    if done.get(x["key"], {}).get("status") in (None, "retry") and x["ts"] <= now + LOOKAHEAD),
                   key=lambda x: x["ts"])
     if not todo:
-        print("nothing due"); return
+        q = urllib.parse.urlencode({"fields": "username", "access_token": TOK})
+        with urllib.request.urlopen(f"{GRAPH}/{IG}?{q}", timeout=60) as r:
+            print("nothing due; token OK for @" + json.loads(r.read()).get("username", "?"))
+        return
     for x in todo:
         r = done.setdefault(x["key"], {"attempts": 0})
         if time.time() - x["ts"] > MAX_LATE:
