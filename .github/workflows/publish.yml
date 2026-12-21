@@ -1,28 +1,24 @@
 name: publish
 on:
+  workflow_dispatch:                  # started by the computer after uploading (reliable)
   schedule:
-    - cron: "*/10 13,14,15,16,17 * * *"     # UTC hours around the evening slots
-  workflow_dispatch:
+    - cron: "50 12 * * *"            # backup only: GitHub's timer can be hours late
 permissions:
   contents: write
+  actions: write
 concurrency: publish
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
-      - name: publish due Instagram posts
+      - name: publish Instagram posts at their times
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_IG_ID: ${{ secrets.META_IG_ID }}
-        run: python3 publish.py
-      - name: save results
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           git config user.name "autoinsta-bot"
           git config user.email "autoinsta-bot@users.noreply.github.com"
-          git add ig_done.json
-          git diff --cached --quiet && exit 0
-          git commit -q -m "results"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
-          exit 1
+          python3 publish.py
