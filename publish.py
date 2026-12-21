@@ -94,6 +94,10 @@ def main():
         if not todo:
             later = [x for x in queue if done.get(x["key"], {}).get("status") in (None, "retry") and x["ts"] > DEADLINE]
             if later:
+                left = DEADLINE - 120 - time.time()
+                if left > 0:             # stay on (and keep picking up new queue entries) until near the 6 h limit
+                    time.sleep(min(left, 600))
+                    continue
                 restart()            # jobs are limited to 6 h: hand over to a fresh run
             print("nothing more to publish in this run")
             return
