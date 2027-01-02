@@ -3,6 +3,7 @@ on:
   workflow_dispatch:                  # started by the computer after uploading (reliable)
   schedule:
     - cron: "50 12 * * *"            # backup only: GitHub's timer can be hours late
+    - cron: "23 */2 * * *"           # more backups: restart the chain if a run ever died (days without the computer)
 permissions:
   contents: write
   actions: write
@@ -18,6 +19,7 @@ jobs:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_IG_ID: ${{ secrets.META_IG_ID }}
           GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "autoinsta-bot"
           git config user.email "autoinsta-bot@users.noreply.github.com"

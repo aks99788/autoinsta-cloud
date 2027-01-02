@@ -1,0 +1,20 @@
+name: selftest
+on:
+  workflow_dispatch:                  # uploads one waiting post to Instagram WITHOUT publishing it (proof that it will work)
+    inputs:
+      key: {description: "for example 2027-01-05-photos", required: true}
+permissions:
+  contents: write
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: build without publishing
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ inputs.key }}
+        run: python3 publish.py selftest "$KEY"
